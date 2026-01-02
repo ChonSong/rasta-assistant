@@ -1,0 +1,53 @@
+version: '3.8'
+
+# Auto Claude Containerized Deployment
+# Docker Compose configuration for running Auto Claude with Z.AI integration
+#
+# Usage:
+#   1. Copy .env.docker to .env and configure your ZAI_API_KEY
+#   2. Run: docker-compose up -d
+#   3. Access the web interface at http://localhost:3000
+
+services:
+  auto-claude:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: auto-claude:latest
+    container_name: auto-claude
+    ports:
+      - "3000:3000"
+    environment:
+      # Z.AI Configuration (required)
+      - ZAI_API_KEY=${ZAI_API_KEY}
+      - ANTHROPIC_BASE_URL=${ANTHROPIC_BASE_URL:-https://api.z.ai/api/anthropic}
+      - API_TIMEOUT_MS=${API_TIMEOUT_MS:-3000000}
+      
+      # Model Configuration
+      - ANTHROPIC_DEFAULT_SONNET_MODEL=${ANTHROPIC_DEFAULT_SONNET_MODEL:-glm-4.7}
+      - ANTHROPIC_DEFAULT_OPUS_MODEL=${ANTHROPIC_DEFAULT_OPUS_MODEL:-glm-4.7}
+      - ANTHROPIC_DEFAULT_HAIKU_MODEL=${ANTHROPIC_DEFAULT_HAIKU_MODEL:-glm-4.5-air}
+      
+      # Backend Configuration
+      - GRAPHITI_MCP_URL=${GRAPHITI_MCP_URL:-}
+      - USE_CLAUDE_MD=${USE_CLAUDE_MD:-true}
+      
+      # Runtime Configuration
+      - NODE_ENV=production
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Mount for project files (persistent storage)
+      - ./projects:/app/projects
+      # Mount for application data (persistent storage)
+      - auto-claude-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  auto-claude-data:
+    driver: local

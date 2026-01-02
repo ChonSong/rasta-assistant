@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Task card animations */
+.task-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Phase badge colors */
+.phase-idle { @apply bg-gray-600; }
+.phase-planning { @apply bg-blue-600; }
+.phase-coding { @apply bg-purple-600; }
+.phase-qa_review { @apply bg-yellow-600; }
+.phase-qa_fixing { @apply bg-orange-600; }
+.phase-complete { @apply bg-green-600; }
+.phase-failed { @apply bg-red-600; }
+
+/* Status badge colors */
+.status-backlog { @apply bg-gray-500; }
+.status-in_progress { @apply bg-blue-500; }
+.status-ai_review { @apply bg-purple-500; }
+.status-human_review { @apply bg-yellow-500; }
+.status-done { @apply bg-green-500; }

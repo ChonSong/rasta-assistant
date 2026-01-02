@@ -1,0 +1,102 @@
+# CasaOS Application Configuration for Auto Claude
+# 
+# This configuration enables one-liner deployment on CasaOS/Proxmox/LXC
+#
+# Installation:
+#   1. Copy this file to your CasaOS apps directory
+#   2. Set your ZAI_API_KEY in the environment section
+#   3. Deploy via CasaOS dashboard or CLI
+
+name: auto-claude
+title: Auto Claude
+description: Autonomous multi-agent coding framework with Z.AI integration
+icon: https://raw.githubusercontent.com/ChonSong/rasta-assistant/develop/apps/frontend/resources/icon.png
+category: Development
+developer: Auto Claude Team
+version: "1.0.0"
+
+services:
+  auto-claude:
+    image: auto-claude:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: auto-claude
+    hostname: auto-claude
+    ports:
+      - target: 3000
+        published: "3000"
+        protocol: tcp
+    environment:
+      # Z.AI Configuration (required)
+      ZAI_API_KEY: ""
+      ANTHROPIC_BASE_URL: "https://api.z.ai/api/anthropic"
+      API_TIMEOUT_MS: "3000000"
+      
+      # Model Configuration
+      ANTHROPIC_DEFAULT_SONNET_MODEL: "glm-4.7"
+      ANTHROPIC_DEFAULT_OPUS_MODEL: "glm-4.7"
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: "glm-4.5-air"
+      
+      # Backend Configuration
+      USE_CLAUDE_MD: "true"
+      
+      # Runtime
+      NODE_ENV: "production"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - type: bind
+        source: /DATA/AppData/auto-claude/projects
+        target: /app/projects
+      - type: bind
+        source: /DATA/AppData/auto-claude/data
+        target: /app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# CasaOS specific configuration
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: auto-claude
+  author: Auto Claude Team
+  category: Development
+  description:
+    en_us: |
+      Auto Claude is an autonomous multi-agent coding framework that plans, 
+      builds, and validates software for you. This containerized version 
+      uses Z.AI GLM models for AI interactions.
+      
+      Features:
+      - Autonomous task execution with AI agents
+      - Visual Kanban board for task management
+      - AI-powered roadmap and ideation generation
+      - Git worktree-based isolated development
+      - WebSocket-based real-time communication
+  developer: Auto Claude Team
+  icon: https://raw.githubusercontent.com/ChonSong/rasta-assistant/develop/apps/frontend/resources/icon.png
+  index: /
+  port_map: "3000"
+  scheme: http
+  store_app_id: auto-claude
+  tagline:
+    en_us: Autonomous AI coding framework
+  thumbnail: ""
+  tips:
+    before_install:
+      en_us: |
+        Before installing, make sure you have:
+        1. A valid Z.AI API key
+        2. Sufficient disk space for project files
+        
+        After installation:
+        1. Set your ZAI_API_KEY in the app settings
+        2. Access the web interface at http://your-server:3000
+  title:
+    en_us: Auto Claude
